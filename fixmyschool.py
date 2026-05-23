@@ -766,7 +766,7 @@ elif page == "Resolved Issues":
             restore_col, delete_col = st.columns(2)
 
             with restore_col:
-                if st.button("Bring Back to School Issue Board", key="restore_" + str(report["id"])):
+                if st.button("Bring Back to School Issue Boarimd", key="restore_" + str(report["id"])):
                     restore_issue(report["id"])
                     st.success("Issue brought back to the School Issue Board!")
 
