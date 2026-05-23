@@ -4,6 +4,7 @@ from html import escape
 
 # =====================================================
 # FixMySchool App
+# Multi-page version in one Python file
 # Run with: streamlit run fixmyschool.py
 # =====================================================
 
@@ -59,8 +60,8 @@ st.markdown("""
 
 .metric-card {
     background: white;
-    padding: 22px;
-    border-radius: 22px;
+    padding: 28px;
+    border-radius: 24px;
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
     border: 1px solid #e5e7eb;
     margin-bottom: 16px;
@@ -68,20 +69,20 @@ st.markdown("""
 
 .metric-label {
     color: #64748b;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: 8px;
 }
 
 .metric-value {
     color: #0f172a;
-    font-size: 34px;
-    font-weight: 800;
+    font-size: 42px;
+    font-weight: 850;
 }
 
 .section-card {
     background: white;
-    padding: 24px;
+    padding: 26px;
     border-radius: 24px;
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
     border: 1px solid #e5e7eb;
@@ -207,6 +208,7 @@ locations = [
 
 priorities = ["Low", "Medium", "High"]
 statuses = ["Open", "In Progress", "Resolved"]
+active_statuses = ["Open", "In Progress"]
 
 # Active issues list
 if "reports" not in st.session_state:
@@ -368,104 +370,118 @@ def show_issue_card(report, card_type="active"):
     </div>
     """, unsafe_allow_html=True)
 
+
+def get_dashboard_numbers():
+    active_issues = len(st.session_state.reports)
+    resolved_issues = len(st.session_state.resolved_reports)
+    open_issues = 0
+    in_progress_issues = 0
+
+    for report in st.session_state.reports:
+        if report["status"] == "Open":
+            open_issues += 1
+        if report["status"] == "In Progress":
+            in_progress_issues += 1
+
+    return active_issues, open_issues, in_progress_issues, resolved_issues
+
+
+def show_header(subtitle):
+    st.markdown(f"""
+    <div class="hero-box">
+        <div class="pill">Student Safety + School Maintenance</div>
+        <div class="hero-title">🏫 FixMySchool</div>
+        <div class="hero-subtitle">{subtitle}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
 # -----------------------------
-# Sidebar
+# Sidebar page navigation
 # -----------------------------
 with st.sidebar:
     st.title("🏫 FixMySchool")
-    st.write("A school problem reporting app.")
+    st.write("Choose a page below.")
+
+    page = st.radio(
+        "Navigation",
+        [
+            "🏠 Main Dashboard",
+            "📝 Report a Problem",
+            "📋 School Issue Board",
+            "✅ Resolved Issues"
+        ]
+    )
 
     st.markdown("---")
-    st.subheader("Filters")
+    st.info("Resolved issues are saved separately and can be brought back to the issue board.")
 
-    search_text = st.text_input("Search active reports")
-    status_filter = st.selectbox("Status", ["All", "Open", "In Progress"])
-    category_filter = st.selectbox("Category", ["All"] + categories)
-    priority_filter = st.selectbox("Priority", ["All"] + priorities)
+# =====================================================
+# PAGE 1: MAIN DASHBOARD
+# =====================================================
+if page == "🏠 Main Dashboard":
+    show_header(
+        "Main dashboard showing the number of active issues, open issues, in-progress issues, and resolved issues."
+    )
 
-    st.markdown("---")
-    st.info("Resolved issues move to the Resolved Issues section. You can bring them back anytime.")
+    active_issues, open_issues, in_progress_issues, resolved_issues = get_dashboard_numbers()
 
-# -----------------------------
-# Header
-# -----------------------------
-st.markdown("""
-<div class="hero-box">
-    <div class="pill">Student Safety + School Maintenance</div>
-    <div class="hero-title">🏫 FixMySchool</div>
-    <div class="hero-subtitle">
-        Students can report broken desks, bathroom issues, trash, missing supplies, or unsafe areas.
-        Staff can track, prioritize, resolve, and restore issues when needed.
-    </div>
-</div>
-""", unsafe_allow_html=True)
+    m1, m2, m3, m4 = st.columns(4)
 
-# -----------------------------
-# Metrics
-# -----------------------------
-total_active = len(st.session_state.reports)
-total_resolved = len(st.session_state.resolved_reports)
-open_reports = 0
-in_progress_reports = 0
-high_priority_reports = 0
+    with m1:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">📋 Active Issues</div>
+            <div class="metric-value">{active_issues}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-for report in st.session_state.reports:
-    if report["status"] == "Open":
-        open_reports += 1
-    if report["status"] == "In Progress":
-        in_progress_reports += 1
-    if report["priority"] == "High":
-        high_priority_reports += 1
+    with m2:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">🕒 Open</div>
+            <div class="metric-value">{open_issues}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-m1, m2, m3, m4 = st.columns(4)
+    with m3:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">🔧 In Progress</div>
+            <div class="metric-value">{in_progress_issues}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-with m1:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">📋 Active Issues</div>
-        <div class="metric-value">{total_active}</div>
-    </div>
-    """, unsafe_allow_html=True)
+    with m4:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">✅ Resolved</div>
+            <div class="metric-value">{resolved_issues}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-with m2:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">🕒 Open</div>
-        <div class="metric-value">{open_reports}</div>
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="section-card">
+        <h2>Welcome 👋</h2>
+        <p class="small-text">
+            Use the sidebar to report a new problem, view active school issues, or check resolved issues.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
-with m3:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">🔧 In Progress</div>
-        <div class="metric-value">{in_progress_reports}</div>
-    </div>
-    """, unsafe_allow_html=True)
+# =====================================================
+# PAGE 2: REPORT A PROBLEM
+# =====================================================
+elif page == "📝 Report a Problem":
+    show_header(
+        "Report broken desks, bathroom issues, trash, missing supplies, or unsafe areas."
+    )
 
-with m4:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">✅ Resolved</div>
-        <div class="metric-value">{total_resolved}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-# -----------------------------
-# Main layout
-# -----------------------------
-left_col, right_col = st.columns([1, 1])
-
-# -----------------------------
-# Report form
-# -----------------------------
-with left_col:
     st.markdown("""
     <div class="section-card">
         <h2>📝 Report a Problem</h2>
-        <p class="small-text">Tell the school what needs to be fixed.</p>
+        <p class="small-text">Fill out the form below to submit a school issue.</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -483,28 +499,40 @@ with left_col:
                 st.error("Please enter both a title and a description.")
             else:
                 add_report(title, category, location, priority, description)
-                st.success("Report submitted successfully!")
+                st.success("Report submitted successfully! It has been added to the School Issue Board.")
 
     st.markdown("""
     <div class="section-card">
-        <h3>💡 How it works</h3>
-        <p class="small-text">
-            Active issues stay on the board. When an issue is marked Resolved, it moves to the Resolved Issues section.
-            If it was resolved by mistake, click Bring Back.
-        </p>
+        <h3>Examples</h3>
+        <p class="small-text">Broken chair in Room 202, wet floor near cafeteria, bathroom supplies missing, trash near playground.</p>
     </div>
     """, unsafe_allow_html=True)
 
-# -----------------------------
-# Active issue board
-# -----------------------------
-with right_col:
+# =====================================================
+# PAGE 3: SCHOOL ISSUE BOARD
+# =====================================================
+elif page == "📋 School Issue Board":
+    show_header(
+        "View active issues, filter them, and update their status. Resolved issues move to the Resolved Issues page."
+    )
+
     st.markdown("""
     <div class="section-card">
         <h2>📋 School Issue Board</h2>
-        <p class="small-text">Only active issues appear here.</p>
+        <p class="small-text">Only active issues appear on this page.</p>
     </div>
     """, unsafe_allow_html=True)
+
+    filter_col1, filter_col2, filter_col3, filter_col4 = st.columns(4)
+
+    with filter_col1:
+        search_text = st.text_input("Search active reports")
+    with filter_col2:
+        status_filter = st.selectbox("Status", ["All"] + active_statuses)
+    with filter_col3:
+        category_filter = st.selectbox("Category", ["All"] + categories)
+    with filter_col4:
+        priority_filter = st.selectbox("Priority", ["All"] + priorities)
 
     filtered_reports = []
 
@@ -540,48 +568,54 @@ with right_col:
         if st.button("Save Status", key="save_" + str(report["id"])):
             update_status(report["id"], new_status)
             if new_status == "Resolved":
-                st.success("Issue moved to Resolved Issues section!")
+                st.success("Issue moved to the Resolved Issues page!")
             else:
                 st.success("Status updated!")
 
+    st.markdown("---")
+    st.subheader("📊 Active Issues Table")
+
+    if len(st.session_state.reports) == 0:
+        st.info("There are no active issues right now.")
+    else:
+        st.table(st.session_state.reports)
+
+# =====================================================
+# PAGE 4: RESOLVED ISSUES
+# =====================================================
+elif page == "✅ Resolved Issues":
+    show_header(
+        "Review completed issues. If an issue was resolved by mistake, bring it back to the School Issue Board."
+    )
+
+    st.markdown("""
+    <div class="section-card">
+        <h2>✅ Resolved Issues</h2>
+        <p class="small-text">Resolved issues are stored here instead of being deleted.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if len(st.session_state.resolved_reports) == 0:
+        st.info("No resolved issues yet.")
+    else:
+        for report in st.session_state.resolved_reports:
+            show_issue_card(report, "resolved")
+
+            if st.button("Bring Back to School Issue Board", key="restore_" + str(report["id"])):
+                restore_issue(report["id"])
+                st.success("Issue brought back to the School Issue Board!")
+
+        st.markdown("---")
+        st.subheader("📊 Resolved Issues Table")
+        st.table(st.session_state.resolved_reports)
+
 # -----------------------------
-# Active table
+# Footer and run instructions
 # -----------------------------
 st.markdown("---")
-st.subheader("📊 Active Issues Table")
-
-if len(st.session_state.reports) == 0:
-    st.info("There are no active issues right now.")
-else:
-    st.table(st.session_state.reports)
-
-# -----------------------------
-# Resolved issues section
-# -----------------------------
-st.markdown("---")
-st.subheader("✅ Resolved Issues")
-st.write("Resolved issues are saved here. You can bring them back to the School Issue Board if needed.")
-
-if len(st.session_state.resolved_reports) == 0:
-    st.info("No resolved issues yet.")
-else:
-    for report in st.session_state.resolved_reports:
-        show_issue_card(report, "resolved")
-
-        if st.button("Bring Back to School Issue Board", key="restore_" + str(report["id"])):
-            restore_issue(report["id"])
-            st.success("Issue brought back to the School Issue Board!")
-
-    st.subheader("Resolved Issues Table")
-    st.table(st.session_state.resolved_reports)
-
-# -----------------------------
-# Run instructions
-# -----------------------------
-st.markdown("---")
-st.subheader("How to run this app")
-st.code("pip install streamlit", language="bash")
-st.code("streamlit run fixmyschool.py", language="bash")
+with st.expander("How to run this app"):
+    st.code("pip install streamlit", language="bash")
+    st.code("streamlit run fixmyschool.py", language="bash")
 
 st.markdown("""
 <div class="footer-box">
