@@ -4,7 +4,7 @@ from html import escape
 
 # =====================================================
 # FixMySchool App
-# Multi-page version in one Python file
+# Multi-page Streamlit version
 # Run with: streamlit run fixmyschool.py
 # =====================================================
 
@@ -23,140 +23,226 @@ st.set_page_config(
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(135deg, #eef4ff 0%, #f8fbff 45%, #ffffff 100%);
+    background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 32%),
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.15), transparent 28%),
+        linear-gradient(135deg, #f8fafc 0%, #eef6ff 45%, #f9fafb 100%);
+    color: #0f172a;
 }
 
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+
+section[data-testid="stSidebar"] * {
+    color: #f8fafc;
+}
+
+section[data-testid="stSidebar"] .stAlert * {
+    color: #0f172a;
+}
+
+/* Main hero */
 .hero-box {
-    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #111827 100%);
-    padding: 35px;
-    border-radius: 28px;
+    background:
+        linear-gradient(135deg, rgba(30, 64, 175, 0.96), rgba(79, 70, 229, 0.94)),
+        linear-gradient(45deg, #2563eb, #14b8a6);
+    padding: 38px;
+    border-radius: 30px;
     color: white;
-    box-shadow: 0 20px 45px rgba(37, 99, 235, 0.25);
-    margin-bottom: 25px;
+    box-shadow: 0 22px 50px rgba(30, 64, 175, 0.28);
+    margin-bottom: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .hero-title {
-    font-size: 46px;
-    font-weight: 800;
+    font-size: 48px;
+    font-weight: 900;
     margin-bottom: 8px;
+    letter-spacing: -1px;
 }
 
 .hero-subtitle {
     font-size: 18px;
     color: #dbeafe;
-    max-width: 850px;
+    max-width: 900px;
+    line-height: 1.6;
 }
 
 .pill {
     display: inline-block;
-    padding: 7px 14px;
+    padding: 8px 15px;
     border-radius: 999px;
     font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 15px;
-    background-color: rgba(255, 255, 255, 0.17);
+    font-weight: 800;
+    margin-bottom: 16px;
+    background-color: rgba(255, 255, 255, 0.18);
     color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+/* Cards */
 .metric-card {
     background: white;
-    padding: 28px;
-    border-radius: 24px;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    padding: 26px;
+    border-radius: 26px;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
     border: 1px solid #e5e7eb;
     margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 7px;
+    background: linear-gradient(90deg, #2563eb, #14b8a6);
+}
+
+.metric-card.open::before {
+    background: linear-gradient(90deg, #f59e0b, #f97316);
+}
+
+.metric-card.progress::before {
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+}
+
+.metric-card.resolved::before {
+    background: linear-gradient(90deg, #16a34a, #14b8a6);
 }
 
 .metric-label {
     color: #64748b;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 800;
     margin-bottom: 8px;
 }
 
 .metric-value {
     color: #0f172a;
-    font-size: 42px;
-    font-weight: 850;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.metric-note {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 8px;
 }
 
 .section-card {
-    background: white;
+    background: rgba(255, 255, 255, 0.92);
     padding: 26px;
-    border-radius: 24px;
+    border-radius: 26px;
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
     border: 1px solid #e5e7eb;
     margin-bottom: 20px;
 }
 
+.info-strip {
+    background: linear-gradient(135deg, #ecfeff, #eff6ff);
+    padding: 18px 22px;
+    border-radius: 20px;
+    border: 1px solid #bae6fd;
+    margin-bottom: 20px;
+}
+
 .report-card {
     background: white;
-    padding: 22px;
-    border-radius: 24px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+    padding: 24px;
+    border-radius: 26px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
     border: 1px solid #e5e7eb;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .resolved-card {
-    background: #f8fafc;
-    padding: 22px;
-    border-radius: 24px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
-    border: 1px solid #cbd5e1;
-    margin-bottom: 12px;
+    background: linear-gradient(135deg, #f0fdf4, #ffffff);
+    padding: 24px;
+    border-radius: 26px;
+    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.08);
+    border: 1px solid #bbf7d0;
+    margin-bottom: 14px;
 }
 
 .report-title {
-    font-size: 21px;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: 900;
     color: #0f172a;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
 }
 
 .small-text {
     color: #64748b;
     font-size: 14px;
+    line-height: 1.6;
 }
 
 .badge {
     display: inline-block;
-    padding: 6px 12px;
+    padding: 7px 13px;
     border-radius: 999px;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 900;
     margin-right: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
 }
 
 .status-open {
     background-color: #fef3c7;
     color: #92400e;
+    border: 1px solid #fde68a;
 }
 
 .status-progress {
     background-color: #dbeafe;
     color: #1d4ed8;
+    border: 1px solid #bfdbfe;
 }
 
 .status-resolved {
     background-color: #dcfce7;
     color: #166534;
+    border: 1px solid #bbf7d0;
 }
 
 .priority-low {
     background-color: #f1f5f9;
     color: #334155;
+    border: 1px solid #cbd5e1;
 }
 
 .priority-medium {
     background-color: #ffedd5;
     color: #c2410c;
+    border: 1px solid #fed7aa;
 }
 
 .priority-high {
     background-color: #fee2e2;
     color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.color-guide {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.guide-item {
+    background: white;
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
 }
 
 .footer-box {
@@ -168,15 +254,30 @@ st.markdown("""
 
 .stButton button {
     border-radius: 14px;
-    font-weight: 800;
+    font-weight: 900;
     border: none;
     background: linear-gradient(135deg, #2563eb, #4f46e5);
     color: white;
+    padding: 0.6rem 1.1rem;
 }
 
 .stButton button:hover {
     background: linear-gradient(135deg, #1d4ed8, #4338ca);
     color: white;
+}
+
+input, textarea, select {
+    border-radius: 12px !important;
+}
+
+@media screen and (max-width: 900px) {
+    .color-guide {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-title {
+        font-size: 36px;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -395,12 +496,27 @@ def show_header(subtitle):
     </div>
     """, unsafe_allow_html=True)
 
+
+def show_color_guide():
+    st.markdown("""
+    <div class="section-card">
+        <h2>Color Guide</h2>
+        <p class="small-text">The app uses colors to help staff understand what needs attention quickly.</p>
+        <div class="color-guide">
+            <div class="guide-item"><span class="badge status-open">🕒 Open</span><p class="small-text">Needs review.</p></div>
+            <div class="guide-item"><span class="badge status-progress">🔧 In Progress</span><p class="small-text">Someone is fixing it.</p></div>
+            <div class="guide-item"><span class="badge status-resolved">✅ Resolved</span><p class="small-text">Issue is completed.</p></div>
+            <div class="guide-item"><span class="badge priority-high">🔴 High Priority</span><p class="small-text">Safety or urgent issue.</p></div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
 # -----------------------------
 # Sidebar page navigation
 # -----------------------------
 with st.sidebar:
     st.title("🏫 FixMySchool")
-    st.write("Choose a page below.")
+    st.write("School issue reporting system")
 
     page = st.radio(
         "Navigation",
@@ -412,15 +528,13 @@ with st.sidebar:
         ]
     )
 
-    st.markdown("---")
-    st.info("Resolved issues are saved separately and can be brought back to the issue board.")
 
 # =====================================================
 # PAGE 1: MAIN DASHBOARD
 # =====================================================
 if page == "🏠 Main Dashboard":
     show_header(
-        "Main dashboard showing the number of active issues, open issues, in-progress issues, and resolved issues."
+        "A clean dashboard for tracking school problems, repairs, and resolved issues."
     )
 
     active_issues, open_issues, in_progress_issues, resolved_issues = get_dashboard_numbers()
@@ -432,56 +546,59 @@ if page == "🏠 Main Dashboard":
         <div class="metric-card">
             <div class="metric-label">📋 Active Issues</div>
             <div class="metric-value">{active_issues}</div>
+            <div class="metric-note">Currently on the board</div>
         </div>
         """, unsafe_allow_html=True)
 
     with m2:
         st.markdown(f"""
-        <div class="metric-card">
+        <div class="metric-card open">
             <div class="metric-label">🕒 Open</div>
             <div class="metric-value">{open_issues}</div>
+            <div class="metric-note">Waiting to be handled</div>
         </div>
         """, unsafe_allow_html=True)
 
     with m3:
         st.markdown(f"""
-        <div class="metric-card">
+        <div class="metric-card progress">
             <div class="metric-label">🔧 In Progress</div>
             <div class="metric-value">{in_progress_issues}</div>
+            <div class="metric-note">Being fixed now</div>
         </div>
         """, unsafe_allow_html=True)
 
     with m4:
         st.markdown(f"""
-        <div class="metric-card">
+        <div class="metric-card resolved">
             <div class="metric-label">✅ Resolved</div>
             <div class="metric-value">{resolved_issues}</div>
+            <div class="metric-note">Finished issues</div>
         </div>
         """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     st.markdown("""
-    <div class="section-card">
-        <h2>Welcome 👋</h2>
-        <p class="small-text">
-            Use the sidebar to report a new problem, view active school issues, or check resolved issues.
-        </p>
+    <div class="info-strip">
+        <b>How to use:</b> Report problems from the Report page, manage active problems from the Issue Board, and review completed problems from Resolved Issues.
     </div>
     """, unsafe_allow_html=True)
+
+    show_color_guide()
 
 # =====================================================
 # PAGE 2: REPORT A PROBLEM
 # =====================================================
 elif page == "📝 Report a Problem":
     show_header(
-        "Report broken desks, bathroom issues, trash, missing supplies, or unsafe areas."
+        "Submit a new school issue so staff can see it, prioritize it, and fix it."
     )
 
     st.markdown("""
     <div class="section-card">
         <h2>📝 Report a Problem</h2>
-        <p class="small-text">Fill out the form below to submit a school issue.</p>
+        <p class="small-text">Use clear details so staff can find and fix the issue faster.</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -502,9 +619,8 @@ elif page == "📝 Report a Problem":
                 st.success("Report submitted successfully! It has been added to the School Issue Board.")
 
     st.markdown("""
-    <div class="section-card">
-        <h3>Examples</h3>
-        <p class="small-text">Broken chair in Room 202, wet floor near cafeteria, bathroom supplies missing, trash near playground.</p>
+    <div class="info-strip">
+        <b>Good report example:</b> Wet floor near the cafeteria entrance after lunch. People might slip, so it should be cleaned quickly.
     </div>
     """, unsafe_allow_html=True)
 
@@ -513,13 +629,13 @@ elif page == "📝 Report a Problem":
 # =====================================================
 elif page == "📋 School Issue Board":
     show_header(
-        "View active issues, filter them, and update their status. Resolved issues move to the Resolved Issues page."
+        "View active issues, filter them, update their status, and move completed items to Resolved Issues."
     )
 
     st.markdown("""
     <div class="section-card">
         <h2>📋 School Issue Board</h2>
-        <p class="small-text">Only active issues appear on this page.</p>
+        <p class="small-text">Active issues appear here. Resolved issues move to their own page.</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -585,13 +701,13 @@ elif page == "📋 School Issue Board":
 # =====================================================
 elif page == "✅ Resolved Issues":
     show_header(
-        "Review completed issues. If an issue was resolved by mistake, bring it back to the School Issue Board."
+        "Completed issues are stored here, and they can be restored if needed."
     )
 
     st.markdown("""
     <div class="section-card">
         <h2>✅ Resolved Issues</h2>
-        <p class="small-text">Resolved issues are stored here instead of being deleted.</p>
+        <p class="small-text">Resolved issues are saved instead of deleted.</p>
     </div>
     """, unsafe_allow_html=True)
 
