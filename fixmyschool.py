@@ -30,7 +30,6 @@ st.markdown("""
     color: #0f172a;
 }
 
-/* Sidebar */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
 }
@@ -43,7 +42,6 @@ section[data-testid="stSidebar"] .stAlert * {
     color: #0f172a;
 }
 
-/* Main hero */
 .hero-box {
     background:
         linear-gradient(135deg, rgba(30, 64, 175, 0.96), rgba(79, 70, 229, 0.94)),
@@ -82,7 +80,6 @@ section[data-testid="stSidebar"] .stAlert * {
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Cards */
 .metric-card {
     background: white;
     padding: 26px;
@@ -310,6 +307,7 @@ locations = [
 priorities = ["Low", "Medium", "High"]
 statuses = ["Open", "In Progress", "Resolved"]
 active_statuses = ["Open", "In Progress"]
+sort_options = ["Newest First", "Oldest First", "High Priority First", "Open First", "In Progress First"]
 
 # Active issues list
 if "reports" not in st.session_state:
@@ -322,7 +320,9 @@ if "reports" not in st.session_state:
             "priority": "Medium",
             "status": "In Progress",
             "description": "One chair is cracked and feels unsafe to sit on.",
-            "created": "Today"
+            "created": "Today",
+            "photo_name": "No photo",
+            "photo_bytes": None
         },
         {
             "id": 2,
@@ -332,7 +332,9 @@ if "reports" not in st.session_state:
             "priority": "Low",
             "status": "Open",
             "description": "No paper towels left after lunch.",
-            "created": "Yesterday"
+            "created": "Yesterday",
+            "photo_name": "No photo",
+            "photo_bytes": None
         },
         {
             "id": 3,
@@ -342,7 +344,9 @@ if "reports" not in st.session_state:
             "priority": "High",
             "status": "Open",
             "description": "Water spill near the entrance could cause people to slip.",
-            "created": "2 days ago"
+            "created": "2 days ago",
+            "photo_name": "No photo",
+            "photo_bytes": None
         }
     ]
 
@@ -357,7 +361,14 @@ if "next_id" not in st.session_state:
 # -----------------------------
 # Helper functions
 # -----------------------------
-def add_report(title, category, location, priority, description):
+def add_report(title, category, location, priority, description, uploaded_photo):
+    photo_name = "No photo"
+    photo_bytes = None
+
+    if uploaded_photo is not None:
+        photo_name = uploaded_photo.name
+        photo_bytes = uploaded_photo.getvalue()
+
     new_report = {
         "id": st.session_state.next_id,
         "title": title,
@@ -366,7 +377,9 @@ def add_report(title, category, location, priority, description):
         "priority": priority,
         "status": "Open",
         "description": description,
-        "created": datetime.now().strftime("%b %d, %Y %I:%M %p")
+        "created": datetime.now().strftime("%b %d, %Y %I:%M %p"),
+        "photo_name": photo_name,
+        "photo_bytes": photo_bytes
     }
 
     st.session_state.next_id += 1
@@ -455,6 +468,7 @@ def show_issue_card(report, card_type="active"):
     safe_created = escape(report["created"])
     safe_description = escape(report["description"])
     safe_resolved_at = escape(report.get("resolved_at", ""))
+    safe_photo_name = escape(report.get("photo_name", "No photo"))
 
     card_class = "report-card"
     if card_type == "resolved":
@@ -474,9 +488,16 @@ def show_issue_card(report, card_type="active"):
         </div>
         <p><b>Category:</b> {safe_category}</p>
         <p><b>Description:</b> {safe_description}</p>
+        <p><b>Photo:</b> {safe_photo_name}</p>
         {resolved_line}
     </div>
     """, unsafe_allow_html=True)
+
+    if report.get("priority") == "High" and card_type == "active":
+        st.warning("Urgent safety alert: This is a High Priority issue and may need immediate attention.")
+
+    if report.get("photo_bytes") is not None:
+        st.image(report["photo_bytes"], caption="Uploaded photo: " + report.get("photo_name", "issue photo"))
 
 
 def get_dashboard_numbers():
@@ -492,6 +513,50 @@ def get_dashboard_numbers():
             in_progress_issues += 1
 
     return active_issues, open_issues, in_progress_issues, resolved_issues
+
+
+def get_table_rows(reports):
+    rows = []
+
+    for report in reports:
+        row = {
+            "id": report["id"],
+            "title": report["title"],
+            "category": report["category"],
+            "location": report["location"],
+            "priority": report["priority"],
+            "status": report["status"],
+            "description": report["description"],
+            "created": report["created"],
+            "photo": report.get("photo_name", "No photo")
+        }
+
+        if "resolved_at" in report:
+            row["resolved_at"] = report["resolved_at"]
+
+        rows.append(row)
+
+    return rows
+
+
+def sort_reports(reports, sort_option):
+    priority_order = {"High": 1, "Medium": 2, "Low": 3}
+    status_open_first = {"Open": 1, "In Progress": 2, "Resolved": 3}
+    status_progress_first = {"In Progress": 1, "Open": 2, "Resolved": 3}
+
+    if sort_option == "Oldest First":
+        return sorted(reports, key=lambda report: report["id"])
+
+    if sort_option == "High Priority First":
+        return sorted(reports, key=lambda report: (priority_order.get(report["priority"], 4), -report["id"]))
+
+    if sort_option == "Open First":
+        return sorted(reports, key=lambda report: (status_open_first.get(report["status"], 4), -report["id"]))
+
+    if sort_option == "In Progress First":
+        return sorted(reports, key=lambda report: (status_progress_first.get(report["status"], 4), -report["id"]))
+
+    return sorted(reports, key=lambda report: report["id"], reverse=True)
 
 
 def show_header(subtitle):
@@ -534,7 +599,6 @@ with st.sidebar:
             "✅ Resolved Issues"
         ]
     )
-
 
 # =====================================================
 # PAGE 1: MAIN DASHBOARD
@@ -614,7 +678,12 @@ elif page == "📝 Report a Problem":
         category = st.selectbox("Category", categories)
         location = st.selectbox("Location", locations)
         priority = st.radio("Priority", priorities)
+
+        if priority == "High":
+            st.warning("High priority should be used for urgent safety problems, like wet floors, broken glass, or unsafe areas.")
+
         description = st.text_area("Description")
+        uploaded_photo = st.file_uploader("Optional: Upload a photo of the issue", type=["png", "jpg", "jpeg"])
 
         submitted = st.form_submit_button("Submit Report")
 
@@ -622,7 +691,7 @@ elif page == "📝 Report a Problem":
             if title.strip() == "" or description.strip() == "":
                 st.error("Please enter both a title and a description.")
             else:
-                add_report(title, category, location, priority, description)
+                add_report(title, category, location, priority, description, uploaded_photo)
                 st.success("Report submitted successfully! It has been added to the School Issue Board.")
 
     st.markdown("""
@@ -636,7 +705,7 @@ elif page == "📝 Report a Problem":
 # =====================================================
 elif page == "📋 School Issue Board":
     show_header(
-        "View active issues, filter them, update their status, and move completed items to Resolved Issues."
+        "View active issues, filter them, sort them, update their status, and move completed items to Resolved Issues."
     )
 
     st.markdown("""
@@ -646,7 +715,7 @@ elif page == "📋 School Issue Board":
     </div>
     """, unsafe_allow_html=True)
 
-    filter_col1, filter_col2, filter_col3, filter_col4 = st.columns(4)
+    filter_col1, filter_col2, filter_col3, filter_col4, filter_col5 = st.columns(5)
 
     with filter_col1:
         search_text = st.text_input("Search active reports")
@@ -656,6 +725,8 @@ elif page == "📋 School Issue Board":
         category_filter = st.selectbox("Category", ["All"] + categories)
     with filter_col4:
         priority_filter = st.selectbox("Priority", ["All"] + priorities)
+    with filter_col5:
+        sort_option = st.selectbox("Sort by", sort_options)
 
     filtered_reports = []
 
@@ -674,6 +745,8 @@ elif page == "📋 School Issue Board":
 
         if matches_search and matches_status and matches_category and matches_priority:
             filtered_reports.append(report)
+
+    filtered_reports = sort_reports(filtered_reports, sort_option)
 
     if len(filtered_reports) == 0:
         st.info("No active reports found. Try changing the filters or restore a resolved issue.")
@@ -701,14 +774,14 @@ elif page == "📋 School Issue Board":
     if len(st.session_state.reports) == 0:
         st.info("There are no active issues right now.")
     else:
-        st.table(st.session_state.reports)
+        st.table(get_table_rows(sort_reports(st.session_state.reports, sort_option)))
 
 # =====================================================
 # PAGE 4: RESOLVED ISSUES
 # =====================================================
 elif page == "✅ Resolved Issues":
     show_header(
-        "Completed issues are stored here, and they can be restored if needed."
+        "Completed issues are stored here, and they can be restored or deleted if needed."
     )
 
     st.markdown("""
@@ -738,7 +811,7 @@ elif page == "✅ Resolved Issues":
 
         st.markdown("---")
         st.subheader("📊 Resolved Issues Table")
-        st.table(st.session_state.resolved_reports)
+        st.table(get_table_rows(st.session_state.resolved_reports))
 
 # -----------------------------
 # Footer and run instructions
