@@ -397,6 +397,13 @@ def restore_issue(report_id):
             break
 
 
+def delete_resolved_issue(report_id):
+    st.session_state.resolved_reports = [
+        report for report in st.session_state.resolved_reports
+        if report["id"] != report_id
+    ]
+
+
 def category_icon(category):
     icons = {
         "Broken Desk": "🪑",
@@ -717,9 +724,17 @@ elif page == "✅ Resolved Issues":
         for report in st.session_state.resolved_reports:
             show_issue_card(report, "resolved")
 
-            if st.button("Bring Back to School Issue Board", key="restore_" + str(report["id"])):
-                restore_issue(report["id"])
-                st.success("Issue brought back to the School Issue Board!")
+            restore_col, delete_col = st.columns(2)
+
+            with restore_col:
+                if st.button("Bring Back to School Issue Board", key="restore_" + str(report["id"])):
+                    restore_issue(report["id"])
+                    st.success("Issue brought back to the School Issue Board!")
+
+            with delete_col:
+                if st.button("Delete Resolved Issue", key="delete_" + str(report["id"])):
+                    delete_resolved_issue(report["id"])
+                    st.success("Resolved issue deleted!")
 
         st.markdown("---")
         st.subheader("📊 Resolved Issues Table")
