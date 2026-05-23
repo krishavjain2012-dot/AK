@@ -8,12 +8,9 @@ from html import escape
 # Run with: streamlit run fixmyschool.py
 # =====================================================
 
-# -----------------------------
-# Page setup
-# -----------------------------
 st.set_page_config(
     page_title="FixMySchool",
-    page_icon="🏫",
+    page_icon=None,
     layout="wide"
 )
 
@@ -309,7 +306,6 @@ statuses = ["Open", "In Progress", "Resolved"]
 active_statuses = ["Open", "In Progress"]
 sort_options = ["Newest First", "Oldest First", "High Priority First", "Open First", "In Progress First"]
 
-# Active issues list
 if "reports" not in st.session_state:
     st.session_state.reports = [
         {
@@ -350,11 +346,9 @@ if "reports" not in st.session_state:
         }
     ]
 
-# Resolved issues list
 if "resolved_reports" not in st.session_state:
     st.session_state.resolved_reports = []
 
-# This keeps IDs unique even after restoring or resolving issues.
 if "next_id" not in st.session_state:
     st.session_state.next_id = 4
 
@@ -417,34 +411,6 @@ def delete_resolved_issue(report_id):
     ]
 
 
-def category_icon(category):
-    icons = {
-        "Broken Desk": "🪑",
-        "Bathroom Issue": "🚻",
-        "Trash / Cleanliness": "🗑️",
-        "Missing Supplies": "📦",
-        "Unsafe Area": "⚠️",
-        "Other": "📌"
-    }
-    return icons.get(category, "📌")
-
-
-def priority_icon(priority):
-    if priority == "High":
-        return "🔴"
-    if priority == "Medium":
-        return "🟠"
-    return "🟢"
-
-
-def status_icon(status):
-    if status == "Resolved":
-        return "✅"
-    if status == "In Progress":
-        return "🔧"
-    return "🕒"
-
-
 def status_class(status):
     if status == "Resolved":
         return "status-resolved"
@@ -480,11 +446,11 @@ def show_issue_card(report, card_type="active"):
 
     st.markdown(f"""
     <div class="{card_class}">
-        <div class="report-title">{category_icon(report['category'])} {safe_title}</div>
-        <div class="small-text">📍 {safe_location} &nbsp; | &nbsp; 🗓️ {safe_created}</div>
+        <div class="report-title">{safe_title}</div>
+        <div class="small-text">Location: {safe_location} &nbsp; | &nbsp; Created: {safe_created}</div>
         <div>
-            <span class="badge {priority_class(report['priority'])}">{priority_icon(report['priority'])} {report['priority']} Priority</span>
-            <span class="badge {status_class(report['status'])}">{status_icon(report['status'])} {report['status']}</span>
+            <span class="badge {priority_class(report['priority'])}">{report['priority']} Priority</span>
+            <span class="badge {status_class(report['status'])}">{report['status']}</span>
         </div>
         <p><b>Category:</b> {safe_category}</p>
         <p><b>Description:</b> {safe_description}</p>
@@ -563,7 +529,7 @@ def show_header(subtitle):
     st.markdown(f"""
     <div class="hero-box">
         <div class="pill">Student Safety + School Maintenance</div>
-        <div class="hero-title">🏫 FixMySchool</div>
+        <div class="hero-title">FixMySchool</div>
         <div class="hero-subtitle">{subtitle}</div>
     </div>
     """, unsafe_allow_html=True)
@@ -575,10 +541,10 @@ def show_color_guide():
         <h2>Color Guide</h2>
         <p class="small-text">The app uses colors to help staff understand what needs attention quickly.</p>
         <div class="color-guide">
-            <div class="guide-item"><span class="badge status-open">🕒 Open</span><p class="small-text">Needs review.</p></div>
-            <div class="guide-item"><span class="badge status-progress">🔧 In Progress</span><p class="small-text">Someone is fixing it.</p></div>
-            <div class="guide-item"><span class="badge status-resolved">✅ Resolved</span><p class="small-text">Issue is completed.</p></div>
-            <div class="guide-item"><span class="badge priority-high">🔴 High Priority</span><p class="small-text">Safety or urgent issue.</p></div>
+            <div class="guide-item"><span class="badge status-open">Open</span><p class="small-text">Needs review.</p></div>
+            <div class="guide-item"><span class="badge status-progress">In Progress</span><p class="small-text">Someone is fixing it.</p></div>
+            <div class="guide-item"><span class="badge status-resolved">Resolved</span><p class="small-text">Issue is completed.</p></div>
+            <div class="guide-item"><span class="badge priority-high">High Priority</span><p class="small-text">Safety or urgent issue.</p></div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -587,23 +553,23 @@ def show_color_guide():
 # Sidebar page navigation
 # -----------------------------
 with st.sidebar:
-    st.title("🏫 FixMySchool")
+    st.title("FixMySchool")
     st.write("School issue reporting system")
 
     page = st.radio(
         "Navigation",
         [
-            "🏠 Main Dashboard",
-            "📝 Report a Problem",
-            "📋 School Issue Board",
-            "✅ Resolved Issues"
+            "Main Dashboard",
+            "Report a Problem",
+            "School Issue Board",
+            "Resolved Issues"
         ]
     )
 
 # =====================================================
 # PAGE 1: MAIN DASHBOARD
 # =====================================================
-if page == "🏠 Main Dashboard":
+if page == "Main Dashboard":
     show_header(
         "A clean dashboard for tracking school problems, repairs, and resolved issues."
     )
@@ -615,7 +581,7 @@ if page == "🏠 Main Dashboard":
     with m1:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-label">📋 Active Issues</div>
+            <div class="metric-label">Active Issues</div>
             <div class="metric-value">{active_issues}</div>
             <div class="metric-note">Currently on the board</div>
         </div>
@@ -624,7 +590,7 @@ if page == "🏠 Main Dashboard":
     with m2:
         st.markdown(f"""
         <div class="metric-card open">
-            <div class="metric-label">🕒 Open</div>
+            <div class="metric-label">Open</div>
             <div class="metric-value">{open_issues}</div>
             <div class="metric-note">Waiting to be handled</div>
         </div>
@@ -633,7 +599,7 @@ if page == "🏠 Main Dashboard":
     with m3:
         st.markdown(f"""
         <div class="metric-card progress">
-            <div class="metric-label">🔧 In Progress</div>
+            <div class="metric-label">In Progress</div>
             <div class="metric-value">{in_progress_issues}</div>
             <div class="metric-note">Being fixed now</div>
         </div>
@@ -642,7 +608,7 @@ if page == "🏠 Main Dashboard":
     with m4:
         st.markdown(f"""
         <div class="metric-card resolved">
-            <div class="metric-label">✅ Resolved</div>
+            <div class="metric-label">Resolved</div>
             <div class="metric-value">{resolved_issues}</div>
             <div class="metric-note">Finished issues</div>
         </div>
@@ -661,14 +627,14 @@ if page == "🏠 Main Dashboard":
 # =====================================================
 # PAGE 2: REPORT A PROBLEM
 # =====================================================
-elif page == "📝 Report a Problem":
+elif page == "Report a Problem":
     show_header(
         "Submit a new school issue so staff can see it, prioritize it, and fix it."
     )
 
     st.markdown("""
     <div class="section-card">
-        <h2>📝 Report a Problem</h2>
+        <h2>Report a Problem</h2>
         <p class="small-text">Use clear details so staff can find and fix the issue faster.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -703,14 +669,14 @@ elif page == "📝 Report a Problem":
 # =====================================================
 # PAGE 3: SCHOOL ISSUE BOARD
 # =====================================================
-elif page == "📋 School Issue Board":
+elif page == "School Issue Board":
     show_header(
         "View active issues, filter them, sort them, update their status, and move completed items to Resolved Issues."
     )
 
     st.markdown("""
     <div class="section-card">
-        <h2>📋 School Issue Board</h2>
+        <h2>School Issue Board</h2>
         <p class="small-text">Active issues appear here. Resolved issues move to their own page.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -769,7 +735,7 @@ elif page == "📋 School Issue Board":
                 st.success("Status updated!")
 
     st.markdown("---")
-    st.subheader("📊 Active Issues Table")
+    st.subheader("Active Issues Table")
 
     if len(st.session_state.reports) == 0:
         st.info("There are no active issues right now.")
@@ -779,14 +745,14 @@ elif page == "📋 School Issue Board":
 # =====================================================
 # PAGE 4: RESOLVED ISSUES
 # =====================================================
-elif page == "✅ Resolved Issues":
+elif page == "Resolved Issues":
     show_header(
         "Completed issues are stored here, and they can be restored or deleted if needed."
     )
 
     st.markdown("""
     <div class="section-card">
-        <h2>✅ Resolved Issues</h2>
+        <h2>Resolved Issues</h2>
         <p class="small-text">Resolved issues are saved instead of deleted.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -794,7 +760,7 @@ elif page == "✅ Resolved Issues":
     if len(st.session_state.resolved_reports) == 0:
         st.info("No resolved issues yet.")
     else:
-        for report in st.session_state.resolved_reports:
+        for report in list(st.session_state.resolved_reports):
             show_issue_card(report, "resolved")
 
             restore_col, delete_col = st.columns(2)
@@ -810,7 +776,7 @@ elif page == "✅ Resolved Issues":
                     st.success("Resolved issue deleted!")
 
         st.markdown("---")
-        st.subheader("📊 Resolved Issues Table")
+        st.subheader("Resolved Issues Table")
         st.table(get_table_rows(st.session_state.resolved_reports))
 
 # -----------------------------
@@ -823,6 +789,6 @@ with st.expander("How to run this app"):
 
 st.markdown("""
 <div class="footer-box">
-    Made for a hackathon project • FixMySchool helps students make their school safer and cleaner.
+    Made for a hackathon project - FixMySchool helps students make their school safer and cleaner.
 </div>
 """, unsafe_allow_html=True)
